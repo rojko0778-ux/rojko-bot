@@ -1,3 +1,22 @@
+import logging
+import os
+import requests
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+GEMINI_KEY = os.environ["GEMINI_KEY"]
+
+SYSTEM_PROMPT = (
+    "Tu botê RojkoXHack_bot î bo kenaleka Badînî ya gaming û hacking. "
+    "Her dem bi Kurdîya Badînî ya kurt, rasterast û bê pêgotin bersivê bide. "
+    "Her bersiv bila 1 heta 2 riste bit."
+)
+
+
 def list_supported_models() -> list[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_KEY}"
     res = requests.get(url, timeout=20)
@@ -42,4 +61,31 @@ def ask_gemini(user_text: str) -> str:
             last_err = e
             logger.warning("Model %s failed: %s", model, e)
     raise RuntimeError(f"All Gemini models failed: {last_err}")
+
+
+async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if update.message:
+        await update.message.reply_text("Silav! Ez RojkoXHack_bot me, pirsa xwe binivîse.")
+
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or not update.message.text:
+        return
+    try:
+        reply = ask_gemini(update.message.text)
+    except Exception as e:
+        logger.error("Gemini error: %s", e)
+        reply = "Niha kêmek pirsgirêk çêbû, piştî demekê dîsa biceribîne."
+    await update.message.reply_text(reply)
+
+
+def main():
+    app = ApplicationBuilder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start_cmd))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    app.run_polling(drop_pending_updates=True)
+
+
+if __name__ == "__main__":
+    main()
     
