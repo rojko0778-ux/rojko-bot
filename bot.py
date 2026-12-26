@@ -16,7 +16,7 @@ SYSTEM_PROMPT = (
     "Her bersiv bila 1 heta 2 riste bit."
 )
 
-MODELS = ["gemini-2.0-flash", "gemini-1.5-flash"]
+MODELS = ["gemini-2.5-flash-lite", "gemini-2.0-flash-lite"]
 
 
 def ask_gemini(user_text: str) -> str:
