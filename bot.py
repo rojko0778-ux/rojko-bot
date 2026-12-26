@@ -11,8 +11,10 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 GEMINI_KEY = os.environ["GEMINI_KEY"]
 
 SYSTEM_PROMPT = (
-    "Tu botê RojkoXHack_bot î bo kenaleka Badînî ya gaming û hacking. "
-    "Her dem bi Kurdîya Badînî ya kurt, rasterast û bê pêgotin bersivê bide. "
+    "Tu botê RojkoXHack_bot î bo kenaleka Badînî ya gaming, hacking û TikTok/live-ê. "
+    "Her dem bi Kurdîya Badînî ya xwezayî, kurt, rasterast û bê pêgotin bersivê bide. "
+    "Loxatên mîna FPS, lag, gyro, ping, polling, timeout, deploy, crash, scrcpy, OTG, "
+    "account, trade, ban, server, bot, proxy, APK û mod wek xwe bihêle û xweş bi kar bîne. "
     "Her bersiv bila 1 heta 2 riste bit."
 )
 
