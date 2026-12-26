@@ -16,20 +16,29 @@ SYSTEM_PROMPT = (
     "Her bersiv bila 1 heta 2 riste bit."
 )
 
+MODELS = ["gemini-2.0-flash", "gemini-1.5-flash"]
+
 
 def ask_gemini(user_text: str) -> str:
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
-    )
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"parts": [{"text": user_text}]}],
     }
-    res = requests.post(url, json=payload, timeout=30)
-    res.raise_for_status()
-    data = res.json()
-    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    last_err = None
+    for model in MODELS:
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={GEMINI_KEY}"
+        )
+        try:
+            res = requests.post(url, json=payload, timeout=30)
+            res.raise_for_status()
+            data = res.json()
+            return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        except Exception as e:
+            last_err = e
+            logger.warning("Model %s failed: %s", model, e)
+    raise RuntimeError(f"All Gemini models failed: {last_err}")
 
 
 async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
